@@ -1,363 +1,104 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Custard Orders</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8e1"><title>Custard Orders</title>
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#fff8e1;--card:#ffffff;--ink:#3a2a14;--mute:#7a6a50;--line:#ecdcae;--brand:#f2b922;--brand-ink:#3a2a14;--ok:#2f7d4f;--warn:#b4531a;--soft:#fdf0c4;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#211a0e;--card:#2e2415;--ink:#f7ecd0;--mute:#b9a77f;--line:#4a3b20;--brand:#f2b922;--brand-ink:#2a1f0c;--ok:#6fcf97;--warn:#f2994a;--soft:#3b2e17;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#211a0e;--card:#2e2415;--ink:#f7ecd0;--mute:#b9a77f;--line:#4a3b20;--brand:#f2b922;--brand-ink:#2a1f0c;--ok:#6fcf97;--warn:#f2994a;--soft:#3b2e17;color-scheme:dark}
-*,*:before,*:after{box-sizing:inherit}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
-main{max-width:760px;margin:0 auto;padding:16px}
-h1{font-size:28px;margin:8px 0 2px;letter-spacing:-.02em}
-h2{font-size:18px;margin:22px 0 10px}
-p.sub{margin:0 0 14px;color:var(--mute)}
-.tabs{display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin:12px 0}
-.tabs button{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:10px 6px;border-radius:10px;cursor:pointer}
-.tabs button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
-label{display:block;font-weight:600;margin:0 0 6px}
+:root{box-sizing:border-box;--bg:#fff8e1;--card:#fff;--ink:#3a2a14;--mute:#7a6a50;--line:#ecdcae;--brand:#f2b922;--ok:#2f7d4f;--warn:#b4531a;--soft:#fdf0c4;color-scheme:light}
+*,*:before,*:after{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+main{max-width:850px;margin:auto;padding:16px}h1{font-size:28px;margin:8px 0 2px}h2{font-size:18px;margin:22px 0 10px}.sub,.note{color:var(--mute)}.note{font-size:13px;margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}label{display:block;font-weight:650;margin:0 0 6px}
 input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
-.row>*{flex:1 1 120px}
-.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 16px;background:var(--brand);color:var(--brand-ink);cursor:pointer}
-.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
-.btn.ok{background:var(--ok);color:#fff}
-.btn.big{width:100%;font-size:18px;padding:14px}
-.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--soft)}
-.tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}
-.bill{border:2px dashed var(--brand);border-radius:14px;padding:14px;background:var(--bg)}
-.bill dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0 0}
-.bill dt{color:var(--mute)}.bill dd{margin:0;text-align:right;font-weight:600}
-.bill .total{font-size:22px;font-weight:800}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:560px}
-th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
-th{color:var(--mute);font-weight:600}
-.empty{color:var(--mute);text-align:center;padding:18px}
-.who{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.note{font-size:13px;color:var(--mute);margin-top:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 140px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 16px;background:var(--brand);color:var(--ink);cursor:pointer}.btn.alt{background:var(--soft);border:1px solid var(--line)}.btn.ok{background:var(--ok);color:#fff}.btn.danger{background:#b3261e;color:#fff}.btn.big{width:100%;font-size:17px;padding:14px}
+.tabs{display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:14px;margin:12px 0}.tabs button{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:650;padding:10px 6px;border-radius:10px}.tabs button[aria-pressed=true]{background:var(--brand)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--soft)}.tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}
+.bill{border:2px dashed var(--brand);border-radius:14px;padding:14px;background:var(--bg);margin-bottom:10px}.bill dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0 0}.bill dt{color:var(--mute)}.bill dd{margin:0;text-align:right;font-weight:600}.bill .total{font-size:22px;font-weight:800}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}th{color:var(--mute);font-weight:600}.empty{text-align:center;color:var(--mute);padding:18px}.who{display:flex;justify-content:space-between;align-items:center;gap:10px}.error{color:#b3261e}.success{color:var(--ok)}.hidden{display:none!important}
 </style>
 </head>
-<body>
-<main>
-  <h1>Custard Orders</h1>
-  <div id="bar"></div>
-  <div id="view"><p class="sub">Loading…</p></div>
-</main>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-// ====== PASTE YOUR FIREBASE WEB APP VALUES HERE (see README-WEB.txt) ======
-const firebaseConfig = {
-  apiKey: "PASTE_API_KEY_HERE",
-  authDomain: "custard-orders-5989a.firebaseapp.com",
-  projectId: "custard-orders-5989a",
-  messagingSenderId: "432376783954",
-  appId: "PASTE_WEB_APP_ID_HERE"
-};
-// ==========================================================================
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
-const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const inr = n => '₹' + Number(n).toLocaleString('en-IN');
-const toE164 = s => { const d = String(s).replace(/\D/g, ''); return d.length === 10 ? '+91' + d : '+' + d; };
-const created = o => (o.createdAt && o.createdAt.toDate) ? o.createdAt.toDate() : new Date();
-const fmt = d => d.toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
-const sortNew = arr => arr.sort((a, b) => created(b.o) - created(a.o));
-
-let me = null, profile = null, started = null;
-let subs = [], roleSubs = [];
-let data = {orders: [], people: []};
-let tab = 'orders', ui = {}, rv = null, confirmation = null;
-const view = $('view'), bar = $('bar');
-
-const val = (k, d) => esc(ui[k] != null ? ui[k] : (d != null ? d : ''));
-const setErr = m => { const e = $('err'); if (e) e.textContent = m; };
-const setErrAt = (id, m) => { const e = $('err_' + id); if (e) e.textContent = m; };
-
-function authMsg(e) {
-  const c = e && e.code;
-  if (c === 'auth/invalid-phone-number') return 'That phone number is not valid.';
-  if (c === 'auth/too-many-requests') return 'Too many tries. Please wait a while and try again.';
-  if (c === 'auth/invalid-verification-code') return 'That code is not correct.';
-  if (c === 'auth/code-expired') return 'That code has expired. Go back and ask for a new one.';
-  if (c === 'auth/unauthorized-domain') return 'This website address is not approved in Firebase yet.';
-  return 'Something went wrong. Please try again. (' + (c || 'unknown') + ')';
+<body><main><h1>Custard Orders</h1><p class="sub">Shared online ordering and delivery</p><div id="bar"></div><div id="view"><div class="card">Loading…</div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Configure these two values after creating your Supabase project. */
+const SUPABASE_URL = "https://phsrquqydbipziuenysm.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_SORy_rlz-VlCyPz6Ct7dYA_7dOXlfVQ";
+const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_");
+const $ = id => document.getElementById(id), view = $("view"), bar = $("bar");
+let db, session=null, profile=null, customers=[], orders=[];
+const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const msg=(s,cls="note")=>`<div class="${cls}" role="status">${esc(s)}</div>`;
+const status=o=>!o.delivered?'<span class="tag">Not delivered</span>':o.payment_status==="pending"?'<span class="tag warn">Payment pending</span>':`<span class="tag ok">Paid · ${o.payment_method==="cash"?"Cash":"Online"}</span>`;
+function bill(o,c){return `<div class="bill"><strong>Bill #${o.id}</strong><dl><dt>Customer</dt><dd>${esc(c?.name||"Customer")}</dd><dt>Pieces</dt><dd>${o.pieces}</dd><dt>Rate per piece</dt><dd>${inr(o.rate)}</dd><dt>Total</dt><dd class="total">${inr(o.pieces*o.rate)}</dd><dt>Status</dt><dd>${status(o)}</dd></dl></div>`}
+async function init(){
+ if(!configured){view.innerHTML=`<div class="card"><h2>Connect your free Supabase project</h2><p>Open <code>app.html</code> in a text editor and replace <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> near the top of the script with your project's Project URL and anon/public key.</p><p class="note">Do not put your service-role key in this file.</p></div>`;return}
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const {data:{session:s}}=await db.auth.getSession();session=s;
+ db.auth.onAuthStateChange((_event,s)=>{session=s;setTimeout(loadAndRender,0)});
+ await loadAndRender();
 }
-
-function barHTML() {
-  bar.innerHTML = '<div class="who card" style="padding:10px 14px"><span>Signed in as <strong>' +
-    esc(profile ? profile.name : me) + '</strong></span><button class="btn alt" data-act="logout">Log out</button></div>';
+async function loadAndRender(){
+ if(!session){profile=null;customers=[];orders=[];loginView();return}
+ const {data:p,error:pe}=await db.from("profiles").select("*").eq("id",session.user.id).single();
+ if(pe){view.innerHTML=`<div class="card">${msg("Could not load your profile: "+pe.message,"error")}</div>`;return}
+ profile=p;
+ const {data:cs,error:ce}=await db.from("profiles").select("id,name,email,phone,address,rate,role").eq("role","customer").order("name");
+ if(ce){view.innerHTML=`<div class="card">${msg(ce.message,"error")}</div>`;return}
+ customers=cs||[];
+ let query=db.from("orders").select("*").order("created_at",{ascending:false});
+ if(profile.role==="customer")query=query.eq("customer_id",profile.id);
+ const {data:os,error:oe}=await query;
+ if(oe){view.innerHTML=`<div class="card">${msg(oe.message,"error")}</div>`;return}
+ orders=os||[];render();
 }
-
-function showLogin() {
-  bar.innerHTML = '';
-  view.innerHTML = '<div class="card"><label for="ph">Your phone number</label>' +
-    '<input id="ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 98450 11122">' +
-    '<div id="err" class="note" role="alert"></div><div style="height:10px"></div>' +
-    '<button class="btn big" id="send" data-act="send">Send code</button></div>';
+function loginView(){
+ bar.innerHTML="";
+ view.innerHTML=`<div class="card"><h2>Log in</h2><label>Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"><label style="margin-top:10px">Password</label><input id="password" type="password" autocomplete="current-password"><div id="authmsg"></div><div style="height:12px"></div><button class="btn big" id="login">Log in</button><div style="height:8px"></div><button class="btn alt big" id="showSignup">Create customer account</button></div><div class="card"><strong>Already registered?</strong><p class="note">Customers sign in with their email and password. Manager and delivery accounts are created by the project administrator; they should not use customer sign-up.</p></div>`;
+ $("login").onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("authmsg").innerHTML=msg(error?.message||"Signing in…",error?"error":"note")};
+ $("showSignup").onclick=signupView;
 }
-
-function blocked(msg) {
-  barHTML();
-  view.innerHTML = '<div class="card empty">' + esc(msg) + '</div>';
+function signupView(){
+ view.innerHTML=`<div class="card"><h2>Create customer account</h2><label>Name</label><input id="name" autocomplete="name"><label style="margin-top:8px">Email</label><input id="email" type="email" autocomplete="email"><label style="margin-top:8px">Phone</label><input id="phone" autocomplete="tel"><label style="margin-top:8px">Delivery address</label><input id="address" autocomplete="street-address"><label style="margin-top:8px">Password (at least 8 characters)</label><input id="password" type="password" minlength="8" autocomplete="new-password"><div id="authmsg"></div><div style="height:12px"></div><button class="btn big" id="signup">Create account</button><div style="height:8px"></div><button class="btn alt big" id="back">Back to login</button></div>`;
+ $("back").onclick=loginView;
+ $("signup").onclick=async()=>{const name=$("name").value.trim(),email=$("email").value.trim(),phone=$("phone").value.trim(),address=$("address").value.trim(),password=$("password").value;
+ if(!name||!email||!phone||!address||password.length<8){$("authmsg").innerHTML=msg("Fill every field and use a password of at least 8 characters.","error");return}
+ const {data,error}=await db.auth.signUp({email,password,options:{data:{name,phone,address}}});
+ $("authmsg").innerHTML=msg(error?.message||(data.session?"Account created.":"Check your email to confirm your account, then log in."),error?"error":"success");
+ };
 }
-
-async function sendCode() {
-  const phone = toE164($('ph').value);
-  if (!/^\+\d{11,15}$/.test(phone)) { setErr('Enter a valid 10-digit phone number.'); return; }
-  setErr('');
-  const btn = $('send'); btn.disabled = true;
-  try {
-    if (rv) { try { rv.clear(); } catch (_) {} rv = null; }
-    rv = new RecaptchaVerifier(auth, 'send', {size: 'invisible'});
-    confirmation = await signInWithPhoneNumber(auth, phone, rv);
-    view.innerHTML = '<div class="card"><p>Enter the 6-digit code sent to <strong>' + esc(phone) + '</strong></p>' +
-      '<input id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code">' +
-      '<div id="err" class="note" role="alert"></div><div style="height:10px"></div>' +
-      '<button class="btn big" data-act="verify">Log in</button><div style="height:8px"></div>' +
-      '<button class="btn alt big" data-act="back">Change phone number</button></div>';
-  } catch (e) {
-    setErr(authMsg(e));
-    const b = $('send'); if (b) b.disabled = false;
-    try { if (rv) rv.clear(); } catch (_) {}
-    rv = null;
-  }
+function render(){
+ const role=profile.role,label=role==="manager"?"Manager":role==="delivery"?"Delivery person":profile.name;
+ bar.innerHTML=`<div class="who card"><span>Signed in as <strong>${esc(label)}</strong></span><button class="btn alt" id="logout">Log out</button></div>`;
+ $("logout").onclick=()=>db.auth.signOut();
+ if(role==="customer")customerView();else if(role==="manager")managerView();else if(role==="delivery")deliveryView();else view.innerHTML=`<div class="card">${msg("This account has no recognized role. Ask the administrator.","error")}</div>`;
 }
-
-async function verify() {
-  const code = $('code').value.trim();
-  if (code.length < 6) { setErr('Enter the 6-digit code.'); return; }
-  try { await confirmation.confirm(code); } catch (e) { setErr(authMsg(e)); }
+function customerView(){
+ const mine=orders.filter(o=>o.customer_id===profile.id);
+ view.innerHTML=`<div class="card"><strong>Hello, ${esc(profile.name)}</strong><div class="note">You can only see your own orders.</div></div><div class="card"><label for="pieces">How many pieces of custard?</label><input id="pieces" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 6"><div id="ordererr"></div><div style="height:10px"></div><button class="btn big" id="place">Place order</button></div><h2>Your bills</h2>${mine.length?mine.map(o=>bill(o,profile)).join(""):'<div class="card empty">No orders yet. Place your first order above.</div>'}`;
+ $("place").onclick=async()=>{const pieces=Number.parseInt($("pieces").value,10);if(!Number.isInteger(pieces)||pieces<1){$("ordererr").innerHTML=msg("Enter at least 1 piece.","error");return}
+ const {error}=await db.from("orders").insert({customer_id:profile.id,pieces,rate:profile.rate,delivered:false,payment_status:"pending",payment_method:null});
+ if(error)$("ordererr").innerHTML=msg(error.message,"error");else await loadAndRender()};
 }
-
-const payTag = o => {
-  if (!o.delivered) return '<span class="tag">Not delivered</span>';
-  if (o.payment === 'pending') return '<span class="tag warn">Payment pending</span>';
-  if (o.payment === 'cash') return '<span class="tag ok">Paid · Cash</span>';
-  if (o.payment === 'online') return '<span class="tag ok">Paid · Online</span>';
-  return '<span class="tag">Delivered</span>';
-};
-
-const bill = (id, o) => '<div class="bill" style="margin-bottom:10px"><strong>Bill #' + esc(id.slice(0, 6).toUpperCase()) +
-  '</strong><dl><dt>Date</dt><dd>' + esc(fmt(created(o))) + '</dd><dt>Pieces</dt><dd>' + esc(o.pieces) +
-  '</dd><dt>Rate per piece</dt><dd>' + inr(o.rate) + '</dd><dt>Total</dt><dd class="total">' + inr(o.total) +
-  '</dd><dt>Status</dt><dd>' + payTag(o) + '</dd></dl></div>';
-
-const payBtns = id => '<div class="row" style="margin-top:10px"><button class="btn alt" data-act="paid" data-id="' + esc(id) +
-  '" data-m="cash">Paid cash</button><button class="btn ok" data-act="paid" data-id="' + esc(id) +
-  '" data-m="online">Paid online</button></div>';
-
-const field = (k, label, type) => '<div style="margin-top:8px"><label for="' + k + '">' + label + '</label><input id="' + k +
-  '" data-k="' + k + '" type="' + (type || 'text') + '" value="' + val(k) + '"' + (type === 'tel' ? ' inputmode="tel"' : '') + '></div>';
-
-function mgrOrders() {
-  const rows = sortNew(data.orders.slice());
-  if (!rows.length) return '<div class="card empty">No orders yet.</div>';
-  return rows.map(({id, o}) => {
-    const due = o.delivered && o.payment === 'pending';
-    return '<div class="card"><div class="who"><strong>' + esc(o.customerName) + '</strong><strong>' + inr(o.total) + '</strong></div>' +
-      '<div class="note">' + esc(o.customerPhone) + ' · ' + esc(o.customerAddress) + '</div>' +
-      '<div class="note">' + esc(o.pieces) + ' pieces × ' + inr(o.rate) + ' · ' + esc(fmt(created(o))) + '</div>' +
-      '<div style="margin-top:8px">' + payTag(o) + '</div>' + (due ? payBtns(id) : '') + '</div>';
-  }).join('');
+function managerView(){
+ const customerRows=customers.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.email)}</td><td>${esc(c.phone)}</td><td>${esc(c.address)}</td><td><input id="rate-${c.id}" type="number" min="1" value="${c.rate}" style="min-width:90px"></td><td><button class="btn alt" data-rate="${c.id}">Save rate</button></td></tr>`).join("");
+ const orderRows=orders.map(o=>{const c=customers.find(x=>x.id===o.customer_id);return `<tr><td>${o.id}</td><td>${esc(c?.name||"Customer")}</td><td>${esc(c?.phone||"")}</td><td>${esc(c?.address||"")}</td><td>${o.pieces}</td><td>${inr(o.rate)}</td><td>${inr(o.pieces*o.rate)}</td><td>${status(o)}</td><td>${o.delivered&&o.payment_status==="pending"?`<select id="pay-${o.id}"><option value="cash">Cash</option><option value="online">Online</option></select> <button class="btn ok" data-paid="${o.id}">Mark paid</button>`:""}</td></tr>`}).join("");
+ view.innerHTML=`<h2>All orders</h2>${orders.length?`<div class="card scroll"><table><thead><tr><th>#</th><th>Customer</th><th>Phone</th><th>Address</th><th>Pieces</th><th>Rate</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>${orderRows}</tbody></table></div>`:'<div class="card empty">No orders yet.</div>'}<h2>Customers and rates</h2><div class="card scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Rate ₹</th><th></th></tr></thead><tbody>${customerRows||'<tr><td colspan="6">No customers registered yet.</td></tr>'}</tbody></table></div><div class="card"><strong>Add a customer</strong><p class="note">The customer must create an account first. To invite them directly, deploy the optional invite-customer Edge Function included with the project files.</p><label>Customer email to invite</label><input id="inviteEmail" type="email" placeholder="customer@example.com"><div style="height:10px"></div><button class="btn" id="invite">Invite customer</button><div id="invitemsg"></div></div>`;
+ document.querySelectorAll("[data-rate]").forEach(b=>b.onclick=async()=>{const id=b.dataset.rate,rate=Number($("rate-"+id).value);if(!(rate>0))return alert("Enter a rate greater than zero.");const {error}=await db.from("profiles").update({rate}).eq("id",id);if(error)alert(error.message);else await loadAndRender()});
+ document.querySelectorAll("[data-paid]").forEach(b=>b.onclick=async()=>{const id=b.dataset.paid,{error}=await db.from("orders").update({payment_status:"paid",payment_method:$("pay-"+id).value}).eq("id",id);if(error)alert(error.message);else await loadAndRender()});
+ $("invite").onclick=async()=>{const email=$("inviteEmail").value.trim();if(!email){$("invitemsg").innerHTML=msg("Enter an email address.","error");return}
+ const {data:{session:s}}=await db.auth.getSession();
+ const {data,error}=await db.functions.invoke("invite-customer",{body:{email},headers:{Authorization:`Bearer ${s.access_token}`}});
+ $("invitemsg").innerHTML=msg(error?.message||data?.message||"Invitation requested.",error?"error":"success")};
 }
-
-function mgrPeople() {
-  const role = ui.np_role || 'customer';
-  let h = '<div class="card"><strong>Add a person</strong><div style="height:8px"></div><label for="np_role">Role</label>' +
-    '<select id="np_role" data-k="np_role"><option value="customer"' + (role === 'customer' ? ' selected' : '') + '>Customer</option>' +
-    '<option value="delivery"' + (role === 'delivery' ? ' selected' : '') + '>Delivery person</option></select>' +
-    field('np_name', 'Name') + field('np_phone', 'Phone number', 'tel') +
-    (role === 'customer' ? field('np_addr', 'Address') + field('np_rate', 'Rate per piece (₹)', 'number') : '') +
-    '<div id="err" class="note" role="alert"></div><div style="height:10px"></div><button class="btn big" data-act="addperson">Add</button></div>';
-  const ppl = data.people.slice().sort((a, b) => String(a.o.name).localeCompare(String(b.o.name)));
-  h += ppl.map(({id, o}) => '<div class="card"><div class="who"><div><strong>' + esc(o.name) + (o.active === false ? ' (off)' : '') +
-    '</strong><div class="note">' + esc(o.phone) + (o.role === 'customer' ? ' · ' + esc(o.address) : ' · Delivery person') + '</div></div>' +
-    '<button class="btn alt" data-act="toggle" data-id="' + esc(id) + '">' + (o.active === false ? 'Turn on' : 'Turn off') + '</button></div>' +
-    (o.role === 'customer' ? '<div class="row" style="margin-top:10px;align-items:end"><div><label for="r_' + esc(id) + '">Rate per piece (₹)</label>' +
-      '<input id="r_' + esc(id) + '" data-k="r_' + esc(id) + '" type="number" min="1" value="' + val('r_' + id, o.rate) + '"></div>' +
-      '<div><button class="btn alt" data-act="saverate" data-id="' + esc(id) + '">Save rate</button></div></div>' +
-      '<div class="note">A new rate applies to future orders only.</div>' : '') + '</div>').join('');
-  return h;
+function deliveryView(){
+ const todo=orders.filter(o=>!o.delivered),done=orders.filter(o=>o.delivered);
+ const card=o=>{const c=customers.find(x=>x.id===o.customer_id);return `<div class="card"><div class="who"><strong>${esc(c?.name||"Customer")}</strong><span>${o.pieces} pieces · ${inr(o.pieces*o.rate)}</span></div><div class="note">${esc(c?.address||"")} · ${esc(c?.phone||"")}</div><div style="margin-top:12px"><label>After delivery, payment is</label><select id="method-${o.id}"><option value="cash">Paid in cash</option><option value="online">Paid online</option><option value="pending">Pending</option></select></div><div id="pending-${o.id}" class="hidden" style="margin-top:10px"><label>Rate per piece for this order (₹)</label><input id="newrate-${o.id}" type="number" min="1" value="${o.rate}"></div><div style="height:12px"></div><button class="btn ok big" data-deliver="${o.id}">Mark delivered</button></div>`};
+ view.innerHTML=`<h2>To deliver</h2>${todo.length?todo.map(card).join(""):'<div class="card empty">Nothing to deliver right now.</div>'}<h2>Delivered</h2>${done.length?`<div class="card">${done.map(o=>`<div class="who" style="padding:7px 0"><span>#${o.id} · ${esc(customers.find(c=>c.id===o.customer_id)?.name||"Customer")} · ${inr(o.pieces*o.rate)}</span>${status(o)}</div>${o.payment_status==="pending"?`<div class="row"><select id="late-${o.id}"><option value="cash">Cash</option><option value="online">Online</option></select><button class="btn ok" data-paid="${o.id}">Mark paid</button></div>`:""}`).join("")}</div>`:'<div class="card empty">Delivered orders will show here.</div>'}`;
+ document.querySelectorAll("[id^=method-]").forEach(s=>s.onchange=()=>{$("pending-"+s.id.slice(7)).classList.toggle("hidden",s.value!=="pending")});
+ document.querySelectorAll("[data-deliver]").forEach(b=>b.onclick=async()=>{const id=b.dataset.deliver,method=$("method-"+id).value,patch={delivered:true,payment_status:method==="pending"?"pending":"paid",payment_method:method==="pending"?null:method};if(method==="pending"){const rate=Number($("newrate-"+id).value);if(!(rate>0))return alert("Enter a valid rate.");patch.rate=rate}
+ const {error}=await db.from("orders").update(patch).eq("id",id);if(error)alert(error.message);else await loadAndRender()});
+ document.querySelectorAll("[data-paid]").forEach(b=>b.onclick=async()=>{const id=b.dataset.paid,{error}=await db.from("orders").update({payment_status:"paid",payment_method:$("late-"+id).value}).eq("id",id);if(error)alert(error.message);else await loadAndRender()});
 }
-
-function delTodo() {
-  const rows = sortNew(data.orders.filter(x => !x.o.delivered));
-  if (!rows.length) return '<div class="card empty">Nothing to deliver right now.</div>';
-  return rows.map(({id, o}) => {
-    const pay = ui['pay_' + id] || 'cash', e = esc(id);
-    return '<div class="card"><div class="who"><strong>' + esc(o.customerName) + '</strong><span>' + esc(o.pieces) + ' pieces · ' + inr(o.total) + '</span></div>' +
-      '<div class="note">' + esc(o.customerAddress) + ' · ' + esc(o.customerPhone) + '</div>' +
-      '<div style="margin-top:12px"><label for="pay_' + e + '">After delivery, payment is</label><select id="pay_' + e + '" data-k="pay_' + e + '">' +
-      '<option value="cash"' + (pay === 'cash' ? ' selected' : '') + '>Paid in cash</option>' +
-      '<option value="online"' + (pay === 'online' ? ' selected' : '') + '>Paid online</option>' +
-      '<option value="pending"' + (pay === 'pending' ? ' selected' : '') + '>Pending</option></select></div>' +
-      (pay === 'pending' ? '<div style="margin-top:10px"><label for="rate_' + e + '">New rate per piece (₹) for this order</label><input id="rate_' + e +
-        '" data-k="rate_' + e + '" type="number" min="1" value="' + val('rate_' + id, o.rate) + '"></div>' : '') +
-      '<div id="err_' + e + '" class="note" role="alert"></div><div style="height:8px"></div>' +
-      '<button class="btn ok big" data-act="deliver" data-id="' + e + '">Mark delivered</button></div>';
-  }).join('');
-}
-
-function delDone() {
-  const rows = sortNew(data.orders.filter(x => x.o.delivered));
-  rows.sort((a, b) => (a.o.payment === 'pending' ? 0 : 1) - (b.o.payment === 'pending' ? 0 : 1));
-  if (!rows.length) return '<div class="card empty">Delivered orders will show here.</div>';
-  return rows.map(({id, o}) => '<div class="card"><div class="who"><strong>' + esc(o.customerName) + '</strong><strong>' + inr(o.total) + '</strong></div>' +
-    '<div class="note">' + esc(o.pieces) + ' pieces × ' + inr(o.rate) + '</div><div style="margin-top:8px">' + payTag(o) + '</div>' +
-    (o.payment === 'pending' ? payBtns(id) : '') + '</div>').join('');
-}
-
-function renderRole() {
-  if (!profile) return;
-  barHTML();
-  const r = profile.role;
-  if (r === 'customer') {
-    const l = $('list'); if (!l) return;
-    const rows = sortNew(data.orders.slice());
-    l.innerHTML = rows.length ? rows.map(x => bill(x.id, x.o)).join('') :
-      '<div class="card empty">No orders yet. Enter pieces above to place your first order.</div>';
-    return;
-  }
-  const tabs = r === 'manager' ? [['orders', 'Orders'], ['people', 'People']] : [['todo', 'To deliver'], ['done', 'Delivered']];
-  $('tabs').innerHTML = tabs.map(t => '<button data-act="tab" data-v="' + t[0] + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + '</button>').join('');
-  $('content').innerHTML = r === 'manager' ? (tab === 'orders' ? mgrOrders() : mgrPeople()) : (tab === 'todo' ? delTodo() : delDone());
-}
-
-function startRole(role) {
-  roleSubs.forEach(f => f()); roleSubs = [];
-  data = {orders: [], people: []};
-  const ordersOf = q => onSnapshot(q, s => { data.orders = s.docs.map(d => ({id: d.id, o: d.data()})); renderRole(); },
-    () => setErr('Could not load orders.'));
-  if (role === 'customer') {
-    tab = '';
-    view.innerHTML = '<div class="card"><label for="pc">How many pieces of custard?</label>' +
-      '<input id="pc" type="number" min="1" max="999" step="1" inputmode="numeric" placeholder="e.g. 6">' +
-      '<div id="err" class="note" role="alert"></div><div style="height:10px"></div>' +
-      '<button class="btn big" data-act="order">Place order</button></div><h2>Your bills</h2><div id="list"></div>';
-    roleSubs.push(ordersOf(query(collection(db, 'orders'), where('customerPhone', '==', me))));
-  } else if (role === 'manager') {
-    tab = 'orders';
-    view.innerHTML = '<div class="tabs" id="tabs"></div><div id="content"></div>';
-    roleSubs.push(ordersOf(collection(db, 'orders')));
-    roleSubs.push(onSnapshot(query(collection(db, 'users'), where('role', 'in', ['customer', 'delivery'])),
-      s => { data.people = s.docs.map(d => ({id: d.id, o: d.data()})); renderRole(); }));
-  } else if (role === 'delivery') {
-    tab = 'todo';
-    view.innerHTML = '<div class="tabs" id="tabs"></div><div id="content"></div>';
-    roleSubs.push(ordersOf(collection(db, 'orders')));
-  } else {
-    blocked('Your account has no role. Please contact the shop.');
-    return;
-  }
-  renderRole();
-}
-
-onAuthStateChanged(auth, u => {
-  subs.forEach(f => f()); subs = [];
-  roleSubs.forEach(f => f()); roleSubs = [];
-  started = null; profile = null; ui = {}; data = {orders: [], people: []};
-  if (!u || !u.phoneNumber) { me = null; showLogin(); return; }
-  me = u.phoneNumber;
-  view.innerHTML = '<p class="sub">Loading…</p>';
-  subs.push(onSnapshot(doc(db, 'users', me), snap => {
-    if (!snap.exists()) { started = null; blocked('This phone number is not registered with the shop. Please ask the manager to add you.'); return; }
-    const p = snap.data();
-    if (p.active === false) { started = null; blocked('Your account is switched off. Please contact the shop.'); return; }
-    profile = p;
-    if (started !== p.role) { started = p.role; startRole(p.role); } else { renderRole(); }
-  }, () => blocked('Could not open your account. Please check your internet and try again.')));
-});
-
-async function placeOrder(b) {
-  const n = Number($('pc').value);
-  if (!Number.isInteger(n) || n < 1 || n > 999) { setErr('Enter between 1 and 999 pieces.'); return; }
-  const rate = profile.rate;
-  if (typeof rate !== 'number') { setErr('Your rate is not set yet. Please ask the shop.'); return; }
-  b.disabled = true; setErr('');
-  try {
-    await addDoc(collection(db, 'orders'), {
-      customerPhone: me, customerName: profile.name, customerAddress: profile.address || '',
-      pieces: n, rate: rate, total: n * rate, createdAt: serverTimestamp(), delivered: false, payment: 'none'
-    });
-    $('pc').value = ''; setErr('Order placed. Your bill is below.');
-  } catch (e) { setErr('Could not place the order. Please try again.'); }
-  b.disabled = false;
-}
-
-async function deliver(id) {
-  const x = data.orders.find(r => r.id === id); if (!x) return;
-  const pay = ui['pay_' + id] || 'cash';
-  const upd = {delivered: true, deliveredAt: serverTimestamp(), payment: pay, lastEditedBy: me};
-  if (pay === 'pending') {
-    const r = Number(ui['rate_' + id] != null ? ui['rate_' + id] : x.o.rate);
-    if (!(r > 0)) { setErrAt(id, 'Enter a valid rate.'); return; }
-    upd.rate = r; upd.total = x.o.pieces * r;
-  }
-  try {
-    await updateDoc(doc(db, 'orders', id), upd);
-    delete ui['pay_' + id]; delete ui['rate_' + id];
-  } catch (e) { setErrAt(id, 'Could not save. Check your internet and try again.'); }
-}
-
-async function addPerson() {
-  const role = ui.np_role || 'customer', name = (ui.np_name || '').trim(), phone = toE164(ui.np_phone || '');
-  const addr = (ui.np_addr || '').trim(), rate = Number(ui.np_rate);
-  if (!name || !/^\+\d{11,15}$/.test(phone)) { setErr('Enter a name and a valid phone number.'); return; }
-  if (role === 'customer' && (!addr || !(rate > 0))) { setErr('Enter an address and a rate above 0.'); return; }
-  try {
-    const ref = doc(db, 'users', phone);
-    if ((await getDoc(ref)).exists()) { setErr('This phone number is already added.'); return; }
-    const p = {name: name, phone: phone, role: role, active: true};
-    if (role === 'customer') { p.address = addr; p.rate = rate; }
-    await setDoc(ref, p);
-    ['np_name', 'np_phone', 'np_addr', 'np_rate'].forEach(k => delete ui[k]);
-    renderRole(); setErr('Added.');
-  } catch (e) { setErr('Could not save. Check your internet and try again.'); }
-}
-
-document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
-  const act = b.dataset.act, id = b.dataset.id;
-  try {
-    if (act === 'send') await sendCode();
-    else if (act === 'verify') await verify();
-    else if (act === 'back') showLogin();
-    else if (act === 'logout') await signOut(auth);
-    else if (act === 'tab') { tab = b.dataset.v; renderRole(); }
-    else if (act === 'order') await placeOrder(b);
-    else if (act === 'paid') await updateDoc(doc(db, 'orders', id), {payment: b.dataset.m, lastEditedBy: me});
-    else if (act === 'deliver') await deliver(id);
-    else if (act === 'addperson') await addPerson();
-    else if (act === 'saverate') {
-      const r = Number(ui['r_' + id]);
-      if (!(r > 0)) { setErr('Change the rate first, then Save rate.'); return; }
-      await updateDoc(doc(db, 'users', id), {rate: r});
-      delete ui['r_' + id];
-    } else if (act === 'toggle') {
-      const p = data.people.find(x => x.id === id);
-      if (p) await updateDoc(doc(db, 'users', id), {active: p.o.active === false});
-    }
-  } catch (err) { setErr('Could not save. Check your internet and try again.'); }
-});
-document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.k; if (k) ui[k] = e.target.value; });
-document.addEventListener('change', e => {
-  const k = e.target.dataset && e.target.dataset.k;
-  if (k && (k === 'np_role' || k.indexOf('pay_') === 0)) { ui[k] = e.target.value; renderRole(); }
-});
-</script>
-</body>
-</html>
+init();
+</script></body></html>
