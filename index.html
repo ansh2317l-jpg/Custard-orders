@@ -188,88 +188,70 @@ render();
 }
 
 function loginView(){
-
-bar.innerHTML="";
-
-const blocked=blockedMessage;
-blockedMessage="";
-
-view.innerHTML=`
-<div class="card">
-<h2>Log in</h2>
-${blocked?msg(blocked,"error"):""}
-<label>Email</label>
-<input id="email" type="email" autocomplete="email" placeholder="you@example.com">
-<label style="margin-top:10px">Password</label>
-<input id="password" type="password" autocomplete="current-password">
-<div id="authmsg"></div>
-<div style="height:12px"></div>
-<button class="btn big" id="login">Log in</button>
-<div style="height:8px"></div>
-<button class="btn alt big" id="showSignup">Create customer account</button>
-</div>
-<div class="card">
-<strong>Already registered?</strong>
-<p class="note">Customers sign in with their email and password. Manager and delivery accounts are created by the project administrator.</p>
-</div>`;
-
-$("login").onclick=async()=>{
-const {error}=await db.auth.signInWithPassword({
-email:$("email").value.trim(),
-password:$("password").value
-});
-
-if(error){
-$("authmsg").innerHTML=msg(error.message,"error");
-}
-};
-
-$("showSignup").onclick=signupView;
+  bar.innerHTML="";
+  view.innerHTML=`
+  <div class="card">
+    <h2>Manager / Delivery login</h2>
+    <label>Phone number</label>
+    <input id="loginPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit phone number">
+    <label style="margin-top:10px">Role</label>
+    <select id="loginRole"><option value="manager">Manager</option><option value="delivery">Delivery</option></select>
+    <label style="margin-top:10px">PIN</label>
+    <input id="loginPin" type="password" inputmode="numeric" maxlength="12" placeholder="Enter PIN">
+    <div id="authmsg"></div><div style="height:12px"></div>
+    <button class="btn big" id="login">Log in</button>
+  </div>
+  <div class="card">
+    <h2>Customer order</h2>
+    <p class="note">Customers can submit an order request using their registered phone number. Phone-only orders are unverified and require Manager approval. This screen does not show private order history.</p>
+    <button class="btn alt big" id="customerOrder">Place customer order</button>
+  </div>`;
+  $("login").onclick=async()=>{
+    const phone=$("loginPhone").value.replace(/\D/g,"");
+    const role=$("loginRole").value;
+    const pin=$("loginPin").value;
+    if(!/^\d{10}$/.test(phone)||!/^\d{4,12}$/.test(pin)){
+      $("authmsg").innerHTML=msg("Enter a valid 10-digit phone number and 4–12 digit PIN.","error"); return;
+    }
+    $("login").disabled=true;
+    const {data,error}=await db.functions.invoke("custard-login",{body:{phone,role,pin}});
+    if(error||!data?.token_hash){
+      $("authmsg").innerHTML=msg(data?.error||error?.message||"Login failed. Check the phone and PIN.","error");
+      $("login").disabled=false; return;
+    }
+    const {error:verifyError}=await db.auth.verifyOtp({token_hash:data.token_hash,type:"magiclink"});
+    if(verifyError){$("authmsg").innerHTML=msg(verifyError.message,"error");$("login").disabled=false;}
+  };
+  $("customerOrder").onclick=customerOrderView;
 }
 
-function signupView(){
-
-view.innerHTML=`
-<div class="card">
-<h2>Create customer account</h2>
-<label>Name</label><input id="name" autocomplete="name">
-<label style="margin-top:8px">Email</label><input id="email" type="email" autocomplete="email">
-<label style="margin-top:8px">Phone</label><input id="phone" autocomplete="tel">
-<label style="margin-top:8px">Delivery address</label><input id="address" autocomplete="street-address">
-<label style="margin-top:8px">Password (at least 8 characters)</label>
-<input id="password" type="password" minlength="8" autocomplete="new-password">
-<div id="authmsg"></div>
-<div style="height:12px"></div>
-<button class="btn big" id="signup">Create account</button>
-<div style="height:8px"></div>
-<button class="btn alt big" id="back">Back to login</button>
-</div>`;
-
-$("back").onclick=loginView;
-
-$("signup").onclick=async()=>{
-const name=$("name").value.trim();
-const email=$("email").value.trim();
-const phone=$("phone").value.trim();
-const address=$("address").value.trim();
-const password=$("password").value;
-
-if(!name||!email||!phone||!address||password.length<8){
-$("authmsg").innerHTML=msg("Fill every field and use a password of at least 8 characters.","error");
-return;
-}
-
-const {data,error}=await db.auth.signUp({
-email,password,
-options:{data:{name,phone,address}}
-});
-
-$("authmsg").innerHTML=msg(
-error?.message||
-(data.session?"Account created.":"Check your email to confirm your account, then log in."),
-error?"error":"success"
-);
-};
+function customerOrderView(){
+  bar.innerHTML="";
+  view.innerHTML=`<div class="card">
+    <h2>Place an order request</h2>
+    <p class="note">Use the phone number registered with the Manager. Phone-only requests are not identity-verified and must be checked by the Manager. No private order history is shown.</p>
+    <label>Registered phone number</label><input id="guestPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit phone number">
+    <label style="margin-top:10px">Number of pieces</label><input id="guestPieces" type="number" min="1" max="1000" step="1" inputmode="numeric" placeholder="e.g. 6">
+    <div id="guestMsg"></div><div style="height:12px"></div>
+    <button class="btn big" id="submitGuestOrder">Submit order request</button>
+    <button class="btn alt big" id="backLogin" style="margin-top:8px">Back</button>
+  </div>`;
+  $("backLogin").onclick=loginView;
+  $("submitGuestOrder").onclick=async()=>{
+    const phone=$("guestPhone").value.replace(/\D/g,"");
+    const pieces=Number($("guestPieces").value);
+    if(!/^\d{10}$/.test(phone)||!Number.isInteger(pieces)||pieces<1||pieces>1000){
+      $("guestMsg").innerHTML=msg("Enter a valid 10-digit phone number and 1–1000 pieces.","error");return;
+    }
+    $("submitGuestOrder").disabled=true;
+    const {data,error}=await db.functions.invoke("customer-order",{body:{phone,pieces}});
+    if(error||!data?.success){
+      $("guestMsg").innerHTML=msg(data?.error||error?.message||"Could not submit order.","error");
+      $("submitGuestOrder").disabled=false;return;
+    }
+    view.innerHTML=`<div class="card"><h2>Request submitted</h2>${msg("Your order request has been sent to the Manager for approval.","success")}<p>Request number: <strong>${esc(data.order_id)}</strong></p><p class="note">This is not a confirmed delivery. Please contact the Manager to verify the request.</p><button class="btn big" id="done">Back to home</button></div>`;
+    $("done").onclick=loginView;
+  };
 }
 
 function render(){
@@ -286,7 +268,7 @@ bar.innerHTML=`
 
 $("logout").onclick=()=>db.auth.signOut();
 
-if(role==="customer")customerView();
+if(role==="customer"){view.innerHTML=`<div class="card">${msg("Customer accounts use phone-only order requests. Please log out and use the Customer order option.","error")}</div>`;}
 else if(role==="manager")managerView();
 else if(role==="delivery")deliveryView();
 else view.innerHTML=`<div class="card">${msg("This account has no recognized role. Ask the administrator.","error")}</div>`;
@@ -403,7 +385,8 @@ return `<tr>
 <td>${o.pieces}</td>
 <td>${inr(o.rate)}</td>
 <td>${inr(o.pieces*o.rate)}</td>
-<td>${status(o)}</td>
+<td>${o.approved?status(o):`<span class="tag warn">Awaiting approval</span>`}</td>
+<td>${!o.approved&&!o.cancelled?`<button class="btn ok" data-review="${o.id}" data-approve="true">Approve</button> <button class="btn danger" data-review="${o.id}" data-approve="false">Reject</button>`:""}</td>
 <td>${o.delivered&&!o.cancelled&&o.payment_status==="pending"?
 `<select id="pay-${o.id}">
 <option value="cash">Cash</option>
@@ -421,7 +404,7 @@ ${orders.length?
 <table>
 <thead><tr>
 <th>#</th><th>Customer</th><th>Phone</th><th>Address</th>
-<th>Pieces</th><th>Rate</th><th>Total</th><th>Status</th><th></th>
+<th>Pieces</th><th>Rate</th><th>Total</th><th>Status</th><th>Review</th><th></th>
 </tr></thead>
 <tbody>${orderRows}</tbody>
 </table>
@@ -451,6 +434,16 @@ ${customerRows||'<tr><td colspan="8">No customers registered yet.</td></tr>'}
 <button class="btn" id="invite">Invite customer</button>
 <div id="invitemsg"></div>
 </div>`;
+
+document.querySelectorAll("[data-review]").forEach(b=>{
+ b.onclick=async()=>{
+   const ok=b.dataset.approve==="true";
+   if(!confirm(ok?"Approve this order?":"Reject this order?"))return;
+   const {data,error}=await db.rpc("manager_review_order",{p_order_id:Number(b.dataset.review),p_approve:ok});
+   if(error)alert("Could not review order: "+error.message);
+   else await loadAndRender();
+ };
+});
 
 document.querySelectorAll("[data-rate]").forEach(b=>{
 b.onclick=async()=>{
@@ -539,8 +532,8 @@ error?"error":"success"
 
 function deliveryView(){
 
-const todo=orders.filter(o=>!o.delivered&&!o.cancelled);
-const done=orders.filter(o=>o.delivered&&!o.cancelled);
+const todo=orders.filter(o=>o.approved===true&&!o.delivered&&!o.cancelled);
+const done=orders.filter(o=>o.approved===true&&o.delivered&&!o.cancelled);
 
 const card=o=>{
 const c=customers.find(x=>x.id===o.customer_id);
@@ -559,10 +552,7 @@ return `<div class="card">
 <option value="pending">Pending</option>
 </select>
 </div>
-<div id="pending-${o.id}" class="hidden" style="margin-top:10px">
-<label>Rate per piece for this order (₹)</label>
-<input id="newrate-${o.id}" type="number" min="1" value="${o.rate}">
-</div>
+
 <div style="height:12px"></div>
 <button class="btn ok big" data-deliver="${o.id}">Mark delivered</button>
 </div>`;
@@ -609,11 +599,7 @@ payment_status:method==="pending"?"pending":"paid",
 payment_method:method==="pending"?null:method
 };
 
-if(method==="pending"){
-const rate=Number($("newrate-"+id).value);
-if(!(rate>0))return alert("Enter a valid rate.");
-patch.rate=rate;
-}
+
 
 const {error}=await db.from("orders")
 .update(patch).eq("id",id);
