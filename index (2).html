@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2b922">
+<title>Custard Orders</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff8e1;color:#3a2a14;font:16px/1.45 system-ui,sans-serif}
+header{background:#f2b922;padding:18px 16px 26px;border-radius:0 0 50% 50%/0 0 18px 18px}
+header h1{margin:0;font:700 26px Georgia,serif;text-align:center}
+main{max-width:640px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;border:1px solid #f1e2b0}
+h2{font-size:18px;margin:0 0 10px}
+p{margin:4px 0}
+label{display:block;font-weight:600;margin-top:10px}
+input,select{width:100%;font:inherit;padding:11px 14px;border:1px solid #d9c27a;border-radius:14px;background:#fffdf5;color:inherit}
+button{font:inherit;font-weight:700;border:0;border-radius:99px;padding:11px 18px;background:#f2b922;color:#3a2a14;margin:10px 6px 0 0}
+button.alt{background:#fdf0c4}
+button.bad{background:#fbe0dc;color:#9b1c12}
+button.wide{width:100%}
+button:disabled{opacity:.5}
+nav{display:flex;gap:6px;margin-bottom:12px}
+nav button{flex:1;margin:0;padding:10px 4px}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;background:#fdf0c4;margin:4px 4px 0 0}
+.green{background:#dcf1e1;color:#1f6b3a}
+.red{background:#fbe0dc;color:#9b1c12}
+.total{font-size:22px;font-weight:800}
+#msg{position:fixed;left:12px;right:12px;bottom:12px;padding:12px 16px;border-radius:14px;background:#3a2a14;color:#fff;text-align:center}
+#msg:empty{display:none}
+summary{font-weight:700;padding:4px 0}
+</style>
+</head>
+<body>
+<header><h1>Custard Orders</h1></header>
+<main id="view"><div class="card">Loading…</div></main>
+<div id="msg" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const URL_ = "https://phsrquqydbipziuenysm.supabase.co";
+const KEY = "sb_publishable_SORy_rlz-VlCyPz6Ct7dYA_7dOXlfVQ";
+const view = document.getElementById("view");
+let db, me = null, tab = "orders", people = [], orders = [], timer;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const rs = n => "₹" + Number(n).toLocaleString("en-IN");
+const digits = s => String(s).replace(/\D/g, "");
+function say(t) {
+  const m = document.getElementById("msg");
+  m.textContent = t;
+  clearTimeout(timer);
+  timer = setTimeout(() => m.textContent = "", 5000);
+}
+async function call(name, body) {
+  const { data, error } = await db.functions.invoke(name, { body });
+  if (!error) return data;
+  let text = "Cannot reach the server. Check your internet.";
+  try { text = (await error.context.json()).error || text; } catch {}
+  throw new Error(text);
+}
+const field = (label, name, extra = "", value = "") =>
+  `<label>${label}<input name="${name}" value="${esc(value)}" ${extra}></label>`;
+const phoneField = v => field("Phone number", "phone", 'type="tel" maxlength="10" required', v);
+
+function home() {
+  me = null;
+  view.innerHTML = `
+  <form class="card" data-form="order"><h2>Order custard</h2>
+    ${phoneField()}
+    ${field("Number of pieces", "pieces", 'type="number" min="1" max="1000" required')}
+    <button class="wide">Send order request</button>
+    <p>The Manager must approve your request.</p></form>
+  <details class="card"><summary>Manager or Delivery login</summary>
+    <form data-form="login">
+    <label>Role<select name="role"><option value="manager">Manager</option><option value="delivery">Delivery</option></select></label>
+    ${phoneField()}
+    ${field("PIN", "pin", 'type="password" inputmode="numeric" maxlength="12" required')}
+    <button class="wide">Log in</button></form></details>`;
+}
+
+async function load() {
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) return home();
+  const cols = "id,role,name,phone,address,rate,is_active";
+  const p = await db.from("profiles").select(cols).eq("id", session.user.id).single();
+  if (p.error) { say("Could not load your account. Refresh the page."); return; }
+  if (!p.data.is_active || !["manager", "delivery"].includes(p.data.role)) {
+    await db.auth.signOut(); say("This account is not active."); return home();
+  }
+  me = p.data;
+  let q = db.from("orders").select("*").order("created_at", { ascending: false });
+  if (me.role === "delivery") q = q.eq("approved", true).eq("cancelled", false);
+  const [a, b] = await Promise.all([db.from("profiles").select(cols).order("name"), q]);
+  if (a.error || b.error) { say("Could not load data. Tap Refresh."); }
+  people = a.data || []; orders = b.data || [];
+  draw();
+}
+
+function orderCard(o) {
+  const c = people.find(p => p.id === o.customer_id) || {};
+  const state = o.cancelled ? ["Rejected or cancelled", "red"] : !o.approved ? ["Waiting for approval", ""]
+    : o.delivered ? ["Delivered", "green"] : ["Approved, not delivered", ""];
+  const pay = o.payment_status === "paid" ? [o.payment_method === "cash" ? "Cash paid" : "Online paid", "green"] : ["Payment pending", "red"];
+  let actions = "";
+  if (me.role === "manager" && !o.approved && !o.cancelled)
+    actions = `<button data-act="approve" data-id="${o.id}">Approve</button><button class="bad" data-act="reject" data-id="${o.id}">Reject</button>`;
+  if (me.role === "delivery") {
+    const v = o.payment_status === "paid" ? o.payment_method : "";
+    actions = `<label>Payment<select data-pay="${o.id}">${[["", "Payment pending"], ["cash", "Cash paid"], ["online", "Online paid"]]
+      .map(([k, t]) => `<option value="${k}"${k === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>`
+      + (o.delivered ? "" : `<button class="wide" data-act="deliver" data-id="${o.id}">Mark as delivered</button>`);
+  }
+  return `<div class="card"><h2>Bill #${o.id}: ${esc(c.name || "Customer")}</h2>
+    <p><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></p><p>${esc(c.address)}</p>
+    <p>${o.pieces} pieces × ${rs(o.rate)}</p><p class="total">${rs(o.pieces * o.rate)}</p>
+    <p>${new Date(o.created_at).toLocaleString("en-IN")}</p>
+    <span class="tag ${state[1]}">${state[0]}</span>${o.cancelled ? "" : `<span class="tag ${pay[1]}">${pay[0]}</span>`}<div>${actions}</div></div>`;
+}
+
+function personFields(role, p = {}) {
+  return field("Name", "name", 'maxlength="80" required', p.name) + phoneField(p.phone)
+    + (role === "customer"
+      ? field("Address", "address", 'maxlength="300"', p.address) + field("Rate per piece (₹)", "rate", 'type="number" min="0.01" step="0.01" required', p.rate ?? "")
+      : "");
+}
+
+function peopleList(role) {
+  const word = role === "customer" ? "customer" : "delivery person";
+  return `<details class="card"><summary>Add ${word}</summary><form data-form="add" data-role="${role}">
+      ${personFields(role)}
+      ${role === "delivery" ? field("PIN (4 to 12 digits)", "pin", 'type="password" inputmode="numeric" pattern="[0-9]{4,12}" required') : ""}
+      <button class="wide">Add ${word}</button></form></details>`
+    + people.filter(p => p.role === role).map(p => `<details class="card">
+      <summary>${esc(p.name)} ${p.is_active ? "" : '<span class="tag red">Deactivated</span>'}<br>${esc(p.phone)}${role === "customer" ? ", " + rs(p.rate) + " per piece" : ""}</summary>
+      <form data-form="edit" data-role="${role}" data-id="${p.id}">${personFields(role, p)}
+      <button>Save changes</button>
+      <button type="button" class="${p.is_active ? "bad" : "alt"}" data-act="toggle" data-id="${p.id}">${p.is_active ? "Deactivate" : "Restore"}</button></form></details>`).join("");
+}
+
+function draw() {
+  const top = `<div class="card">Signed in as <b>${esc(me.name)}</b><br>
+    <button class="alt" data-act="refresh">Refresh</button><button class="alt" data-act="logout">Log out</button></div>`;
+  const list = orders.map(orderCard).join("") || '<div class="card">No orders yet.</div>';
+  if (me.role === "delivery") return view.innerHTML = top + list;
+  view.innerHTML = top + `<nav>${[["orders", "Orders"], ["customer", "Customers"], ["delivery", "Delivery"]]
+    .map(([k, t]) => `<button class="${tab === k ? "" : "alt"}" data-act="tab" data-id="${k}">${t}</button>`).join("")}</nav>`
+    + (tab === "orders" ? list : peopleList(tab));
+}
+
+// an update blocked by security returns no rows, so check for that
+async function change(table, id, values) {
+  const { data, error } = await db.from(table).update(values).eq("id", id).select("id");
+  if (error) throw new Error(error.code === "23505" ? "This phone number is already saved." : "Could not save. Try again.");
+  if (!data.length) throw new Error("Not saved. You may not have permission.");
+}
+
+view.addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = e.target, btn = form.querySelector("button");
+  const v = Object.fromEntries(new FormData(form));
+  v.phone = digits(v.phone);
+  if (v.phone.length !== 10) return say("Enter a 10-digit phone number.");
+  btn.disabled = true;
+  try {
+    const kind = form.dataset.form;
+    if (kind === "order") {
+      const r = await call("customer-order", { phone: v.phone, pieces: Number(v.pieces) });
+      form.reset(); say(`Request #${r.order_id} sent. Waiting for Manager approval.`);
+    } else if (kind === "login") {
+      const r = await call("custard-login", v);
+      const { error } = await db.auth.verifyOtp({ token_hash: r.token_hash, type: "magiclink" });
+      if (error) throw new Error("Login failed. Try again.");
+      tab = "orders"; await load();
+    } else {
+      const role = form.dataset.role;
+      if (kind === "add") await call("manage-users", { ...v, role });
+      else {
+        const values = { name: v.name.trim(), phone: v.phone };
+        if (role === "customer") Object.assign(values, { address: v.address.trim(), rate: Number(v.rate) });
+        await change("profiles", form.dataset.id, values);
+      }
+      await load(); say("Saved.");
+    }
+  } catch (err) { say(err.message); }
+  btn.disabled = false;
+});
+
+view.addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const { act, id } = b.dataset;
+  if (act === "tab") { tab = id; return draw(); }
+  b.disabled = true;
+  try {
+    if (act === "logout") { await db.auth.signOut(); return home(); }
+    if (act === "approve" || act === "reject") {
+      if (act === "reject" && !confirm("Reject this order?")) return b.disabled = false;
+      const { data, error } = await db.rpc("manager_review_order", { p_order_id: Number(id), p_approve: act === "approve" });
+      if (error || !data) throw new Error("Could not update the order. Tap Refresh.");
+    }
+    if (act === "deliver") {
+      if (!confirm("Mark this order as delivered?")) return b.disabled = false;
+      await change("orders", id, { delivered: true });
+    }
+    if (act === "toggle") {
+      const p = people.find(x => x.id === id);
+      if (p.is_active && !confirm("Deactivate " + p.name + "?")) return b.disabled = false;
+      await change("profiles", id, { is_active: !p.is_active });
+    }
+    await load();
+  } catch (err) { say(err.message); b.disabled = false; }
+});
+
+view.addEventListener("change", async e => {
+  const id = e.target.dataset.pay;
+  if (!id) return;
+  const m = e.target.value;
+  try {
+    await change("orders", id, { payment_status: m ? "paid" : "pending", payment_method: m || null });
+    say("Payment saved.");
+  } catch (err) { say(err.message); }
+  await load();
+});
+
+if (window.supabase) { db = window.supabase.createClient(URL_, KEY); load(); }
+else view.innerHTML = '<div class="card">Could not load the app. Check your internet and refresh.</div>';
+</script>
+</body>
+</html>
